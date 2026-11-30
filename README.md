@@ -221,11 +221,13 @@ Chronos keeps the returned plaintext only in process memory.
 ## Unified updates (protocol 2)
 
 See [Update protocol, saved ZIP and first migration](docs/UPDATE-PROTOCOL.md).
-The UI uses Updater **0.5.0**, an exact selected version, the standard ZIP saved
+The UI uses Updater protocol 2, an exact selected version, the standard ZIP saved
 on the operator PC, and durable status/progress for Chronos releases. Shared
 Updater, Neptune, Gryphon and Wyvern release operations use `sudo updater tui`
 on the host. No update ZIP is retained on the application host.
 
-Release builds pin the published Updater 0.5.0 installer by the SHA-256 in
+Chronos 0.2.8 pins the published Updater 0.6.17 installer by the SHA-256 in
 `.release/updater.sha256` and verify it before extraction. This digest was
 verified against the production-signed Updater manifest and existing trust key.
+The release also pins the signed Neptune 0.1.20 and Gryphon 0.1.9 host helpers
+by their published archive digests before packaging the compose bundle.

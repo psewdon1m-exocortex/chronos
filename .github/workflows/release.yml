@@ -234,7 +234,7 @@ jobs:
       - name: Enable final service-qualified discovery
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "$GITHUB_REF_NAME" --prerelease=false --latest=false
+        run: gh release edit "$GITHUB_REF_NAME" --prerelease=false --latest=true
       - name: Preserve gate diagnostics
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
