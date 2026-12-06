@@ -223,11 +223,11 @@ Chronos keeps the returned plaintext only in process memory.
 See [Update protocol, saved ZIP and first migration](docs/UPDATE-PROTOCOL.md).
 The UI uses Updater protocol 2, an exact selected version, the standard ZIP saved
 on the operator PC, and durable status/progress for Chronos releases. Shared
-Updater, Neptune, Gryphon and Wyvern release operations use `sudo updater tui`
-on the host. No update ZIP is retained on the application host.
+Servitor manages Neptune, Gryphon and Wyvern releases on the host. Open its
+console with `sudo servitor tui`. The update ZIP stays on the operator PC.
 
-Chronos 0.2.8 pins the published Updater 0.6.17 installer by the SHA-256 in
-`.release/updater.sha256` and verify it before extraction. This digest was
-verified against the production-signed Updater manifest and existing trust key.
+Chronos 0.2.9 pins the published Servitor 0.6.19 compatibility installer in
+`.release/updater.sha256`. The release verifies the signed manifest with
+the existing trust key and checks the archive before extraction.
 The release also pins the signed Neptune 0.1.20 and Gryphon 0.1.9 host helpers
 by their published archive digests before packaging the compose bundle.
