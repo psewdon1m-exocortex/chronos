@@ -32,7 +32,7 @@ failed, unknown or unsupported `N/A` evidence blocks publication. The workflow e
 
 ## Автоматические резервные копии
 
-После обычной установки создайте в Saturn одноразовый Neptune setup code. Откройте Settings → Backup, нажмите **Initialize Neptune** и введите код. Интерфейс подключает профиль Chronos к общему агенту; если агент отсутствует на старом или повреждённом хосте, его восстанавливают через установщик или `sudo updater tui`. `sudo chronos-install backup` остаётся резервным CLI-сценарием. Автоматическое расписание задаётся в Settings → Backup Chronos; Saturn → Synchronization показывает состояние и управляет identity и setup codes.
+После обычной установки создайте в Saturn одноразовый Neptune setup code. Откройте Settings → Backup, нажмите **Initialize Neptune** и введите код. Интерфейс подключает профиль Chronos к общему агенту; если агент отсутствует на старом или повреждённом хосте, его восстанавливают через установщик или `sudo servitor tui`. `sudo chronos-install backup` остаётся резервным CLI-сценарием. Автоматическое расписание задаётся в Settings → Backup Chronos; Saturn → Synchronization показывает состояние и управляет identity и setup codes.
 
 Chronos is a single-operator time-tracking service for the Exocortex ecosystem.
 
@@ -208,7 +208,7 @@ Chronos resolves `services.mastermind.sni`, `services.mastermind.port`, and `ser
   value on the same command.
 - Chronos exposes `POST /internal/gryphon/command`; the endpoint accepts
   only the bearer token shared when the service connection is created.
-- Register and pair a bot with one `/link CODE` through `sudo updater tui`, then
+- Register and pair a bot with one `/link CODE` through `sudo servitor tui`, then
   use **Link Gryphon function** in Settings to select it. Chronos never accepts
   or persists a bot token. The paired Telegram account gets access to Chronos
   when the function is connected; a revoked service binding can be restored
@@ -232,8 +232,8 @@ on the operator PC, and durable status/progress for Chronos releases. Shared
 Servitor manages Neptune, Gryphon and Wyvern releases on the host. Open its
 console with `sudo servitor tui`. The update ZIP stays on the operator PC.
 
-Chronos 0.2.9 pins the published Servitor 0.6.19 compatibility installer in
-`.release/updater.sha256`. The release verifies the signed manifest with
+Chronos pins the published Servitor compatibility installer in
+`.release/servitor.sha256`. The release verifies the signed manifest with
 the existing trust key and checks the archive before extraction.
 The release also pins the signed Neptune 0.1.20 and Gryphon 0.1.9 host helpers
 by their published archive digests before packaging the compose bundle.

@@ -11,7 +11,7 @@ image_reference="${IMAGE_REFERENCE:?IMAGE_REFERENCE is required}"
 image_digest="${IMAGE_DIGEST:?IMAGE_DIGEST is required}"
 updater_dir="${UPDATER_BUNDLE_DIR:?UPDATER_BUNDLE_DIR is required}"
 updater_version="${UPDATER_BUNDLE_VERSION:?UPDATER_BUNDLE_VERSION is required}"
-[[ "$updater_version" == "$(tr -d '[:space:]' < "$root/.release/updater.version")" ]] || { echo 'Updater pin mismatch' >&2; exit 6; }
+[[ "$updater_version" == "$(tr -d '[:space:]' < "$root/.release/servitor.version")" ]] || { echo 'Updater pin mismatch' >&2; exit 6; }
 
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || exit 2
 [[ -f "$updater_dir/install.sh" && -f "$updater_dir/updater-linux-amd64" ]] || {
