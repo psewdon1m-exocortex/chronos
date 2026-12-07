@@ -313,8 +313,8 @@ export default function Settings({ settings, onSettingsChanged }: { settings?: S
   };
 
   const initializeAgent = () => openAgentInitialization({
-    component: "Neptune", service: "chronos",
-    description: "Initialize this service connection through the local Updater. Existing shared agents are reused.",
+    component: "Servitor Backup", service: "chronos",
+    description: "Initialize this service connection through the local Servitor service. Existing shared agents are reused.",
     codeLabel: "One-time setup code", profile: "Required pipeline: recovery ZIP archive.",
     initialize: input => api<InitializationJob>("/api/neptune/initialize", { method: "POST", body: JSON.stringify(input) }),
     observe: id => api<InitializationJob>("/api/updates/jobs/" + encodeURIComponent(id || "")),
@@ -333,20 +333,20 @@ export default function Settings({ settings, onSettingsChanged }: { settings?: S
 
   const unlinkNeptune = async () => {
     if (!(["linked", "unlinking"].includes(neptune?.state ?? "")) || !await confirmAgentAction({
-      title: "Unlink Neptune agent", confirmLabel: "Unlink agent",
-      message: "Automatic Chronos backups will stop. Saved archives remain in Saturn. Other services and the shared Neptune agent stay connected. Chronos will need a new setup code to link again.",
+      title: "Disconnect backup worker", confirmLabel: "Unlink agent",
+      message: "Automatic Chronos backups will stop. Saved archives remain in Saturn. Other services and the shared backup worker stay connected. Chronos will need a new setup code to link again.",
     })) return;
     setNeptuneUnlinking(true);
     try {
       const accepted = await api<{ id: string }>("/api/neptune/unlink", { method: "POST", body: "{}" });
       for (let attempt = 0; attempt < 600; attempt += 1) {
         const job = await api<{ state: string; message?: string }>(`/api/updates/jobs/${encodeURIComponent(accepted.id)}`);
-        if (job.state === "COMPLETED") { await loadNeptune(); notify("success", "Chronos unlinked from Neptune. Automatic backups are off."); return; }
-        if (job.state === "FAILED") throw new Error(job.message || "Neptune unlink failed");
+        if (job.state === "COMPLETED") { await loadNeptune(); notify("success", "Chronos disconnected from the backup worker. Automatic backups are off."); return; }
+        if (job.state === "FAILED") throw new Error(job.message || "Backup disconnection failed");
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
       throw new Error("Neptune is still finishing an accepted backup. Check its status before retrying.");
-    } catch (error) { notify("error", error instanceof Error ? error.message : "Neptune unlink failed."); }
+    } catch (error) { notify("error", error instanceof Error ? error.message : "Backup disconnection failed."); }
     finally { setNeptuneUnlinking(false); }
   };
 
@@ -436,10 +436,10 @@ export default function Settings({ settings, onSettingsChanged }: { settings?: S
       <div className="settings-groups backup-content">
         <section className="settings-group"><h3>Manual snapshot</h3><p>Snapshots contain sessions, settings, Undo history and the Access Key verifier. Service tokens remain on the target machine. Restore signs out every session.</p><button type="button" className="settings-action" onClick={async () => { try { const name = await downloadFile("/api/backup/export"); notify("success", `${name} created and downloaded.`); } catch (error) { notify("error", error instanceof Error ? error.message : "Snapshot could not be created."); } }} data-smart-hover>Create and download snapshot</button></section>
         <section className="settings-group backup-neptune-group"><h3>Automatic backup to Saturn</h3><p>Neptune exports the same ZIP as the manual action and uploads it without changing its bytes.</p>
-          <div className="service-status-row"><span>Local Neptune agent:</span><span>{!neptune ? "Checking" : neptune.state === "linked" ? "Linked" : neptune.state === "unlinking" ? "Unlinking" : neptune.state === "unlinked" ? "Not linked" : neptune.state === "authorization_failed" ? "Authorization failed" : neptune.linked ? "Unavailable · last known linked" : "Unavailable · installation unknown"}</span><StatusSquare state={neptune?.state === "linked" ? "success" : "danger"} /></div>
+          <div className="service-status-row"><span>Servitor backup worker:</span><span>{!neptune ? "Checking" : neptune.state === "linked" ? "Linked" : neptune.state === "unlinking" ? "Unlinking" : neptune.state === "unlinked" ? "Not linked" : neptune.state === "authorization_failed" ? "Authorization failed" : neptune.linked ? "Unavailable · last known linked" : "Unavailable · installation unknown"}</span><StatusSquare state={neptune?.state === "linked" ? "success" : "danger"} /></div>
           <BackupPolicyPanel service="chronos" base="/api/neptune/policy" headers={policyHeaders} />
-          {neptune?.state === "linked" || neptune?.linked === true ? <button type="button" className="settings-action backup-unlink-action" disabled={neptuneUnlinking || !["linked", "unlinking"].includes(neptune?.state ?? "")} onClick={() => void unlinkNeptune()}>{neptuneUnlinking ? "Unlinking Neptune…" : neptune?.state === "unlinking" ? "Retry Neptune unlink" : "Unlink Neptune agent"}</button>
-            : <button type="button" className="settings-action backup-link-action" disabled={!neptune || neptune.state === "unavailable" && neptune.linked !== false} onClick={() => initializeAgent()}>{neptune?.state === "authorization_failed" ? "Repair Neptune connection" : "Link Neptune agent"}</button>}
+          {neptune?.state === "linked" || neptune?.linked === true ? <button type="button" className="settings-action backup-unlink-action" disabled={neptuneUnlinking || !["linked", "unlinking"].includes(neptune?.state ?? "")} onClick={() => void unlinkNeptune()}>{neptuneUnlinking ? "Disconnecting backup worker…" : neptune?.state === "unlinking" ? "Retry backup disconnection" : "Disconnect backup worker"}</button>
+            : <button type="button" className="settings-action backup-link-action" disabled={!neptune || neptune.state === "unavailable" && neptune.linked !== false} onClick={() => initializeAgent()}>{neptune?.state === "authorization_failed" ? "Repair Neptune connection" : "Connect backup worker"}</button>}
           </section>
         <section className="settings-group"><h3>Restore snapshot</h3><p>Validation completes before replacement begins. A pre-restore transaction protects the current timeline.</p><button type="button" className="settings-action" onClick={() => setRestoreOpen(true)} data-smart-hover>Browse local snapshot archive</button></section>
       </div>
@@ -499,7 +499,7 @@ export default function Settings({ settings, onSettingsChanged }: { settings?: S
 
     {gryphonConnectionOpen && <Overlay title="Gryphon Connection" className="gryphon-choice-overlay" onClose={() => setGryphonConnectionOpen(false)} dismissible={!gryphonPending}>
       <p className="gryphon-choice-intro">Select a connection already applied through Gryphon</p>
-      <div className="gryphon-choice-layout"><div className="gryphon-choice-list">{gryphonBots.some((bot) => bot.state === "ready" || bot.id === gryphon?.bot?.id) ? gryphonBots.filter((bot) => bot.state === "ready" || bot.id === gryphon?.bot?.id).map((bot) => <button key={bot.id} type="button" className={`gryphon-choice${gryphonBotId === bot.id ? " is-selected" : ""}`} aria-pressed={gryphonBotId === bot.id} disabled={bot.state !== "ready" || gryphonPending} onClick={() => void connectGryphon(bot.id)}><span className="gryphon-choice-check" aria-hidden="true" />{bot.username ? `@${bot.username}` : bot.alias}</button>) : <p>No paired bots are available. Register and pair one with sudo updater tui.</p>}</div>
+      <div className="gryphon-choice-layout"><div className="gryphon-choice-list">{gryphonBots.some((bot) => bot.state === "ready" || bot.id === gryphon?.bot?.id) ? gryphonBots.filter((bot) => bot.state === "ready" || bot.id === gryphon?.bot?.id).map((bot) => <button key={bot.id} type="button" className={`gryphon-choice${gryphonBotId === bot.id ? " is-selected" : ""}`} aria-pressed={gryphonBotId === bot.id} disabled={bot.state !== "ready" || gryphonPending} onClick={() => void connectGryphon(bot.id)}><span className="gryphon-choice-check" aria-hidden="true" />{bot.username ? `@${bot.username}` : bot.alias}</button>) : <p>No paired bots are available. Register and pair one with sudo servitor tui.</p>}</div>
         {gryphon?.connected && gryphon.bot && <div className="gryphon-adapter-config"><strong>Active adapter config:</strong><span>Bot: {gryphon.bot.alias}</span><span>{gryphon.bot.username ? `Telegram: @${gryphon.bot.username}` : "Telegram account paired in Gryphon"}</span><span>Chronos function: active</span></div>}
       </div>
       {gryphon?.connected && <button type="button" className="gryphon-unlink-action" disabled={gryphonPending} onClick={() => void disconnectGryphon()}>Unlink all adapters</button>}

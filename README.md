@@ -1,5 +1,11 @@
 # Chronos
 
+Time tracking, categorization and reporting for the Exocortex owner.
+
+**Exocortex status** · Production core
+
+[Documentation](docs/README.md) · [Releases](https://github.com/psewdon1m-exocortex/chronos/releases)
+
 > Documentation authority: the workspace-wide [Part 00](https://github.com/psewdon1m-exocortex/general/blob/main/PART_00_SYSTEM_UNIFICATION_SPECIFICATION.md)
 > and its applicable Parts are normative. This repository documents
 > Chronos-specific details only; a conflict is corrected here and a material

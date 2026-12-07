@@ -75,7 +75,7 @@ class UpdaterClient:
                 )
             return result
         except (FileNotFoundError, ConnectionRefusedError, PermissionError) as error:
-            raise UpdaterError("Updater is not installed or is unavailable on this VPS", 503) from error
+            raise UpdaterError("Servitor is unavailable on this host", 503) from error
         except (OSError, http.client.HTTPException) as error:
             raise UpdaterError(f"Updater request failed: {error}") from error
         finally:

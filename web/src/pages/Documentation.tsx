@@ -141,9 +141,9 @@ export const DOCUMENTATION_ARTICLES: DocumentationArticle[] = [
         <p>Gryphon owns Telegram transport, bot credentials and user identity. Chronos consumes the verified function connection; it does not store a plaintext bot token.</p>
         <h2>Connect</h2>
         <ol>
-          <li>Register the bot in <code>sudo updater tui</code> and send the shown <code>/link CODE</code> to it once in Telegram.</li>
+          <li>Register the bot in <code>sudo servitor tui</code> and send the shown <code>/link CODE</code> to it once in Telegram.</li>
           <li>Open Settings → Gryphon Connection and use <strong>Link Gryphon function</strong> to select the paired bot. Gryphon grants its verified account access to Chronos.</li>
-          <li>Use <strong>Change Gryphon function</strong> to select another paired bot or unlink this service. Manage the shared Gryphon version in Updater TUI.</li>
+          <li>Use <strong>Change Gryphon function</strong> to select another paired bot or unlink this service. Manage the shared Gryphon version in Servitor TUI.</li>
         </ol>
         <h2>Commands</h2>
         <pre><code>{[
@@ -206,7 +206,7 @@ export const DOCUMENTATION_ARTICLES: DocumentationArticle[] = [
         <h2>What a backup contains</h2>
         <p>The archive contains Chronos data and settings, the Access Key verifier and retained command/Undo state. Plaintext keys, service tokens and Gryphon-owned identity data are excluded.</p>
         <h2>Manual and scheduled backups</h2>
-        <p>Use Settings to create and download an archive and control automatic backups. Neptune reports storage reachability and the latest stored backup. Saturn stores the service-owned schedule and its next due time.</p>
+        <p>Use Settings to create and download an archive and control automatic backups. The backup worker reports storage reachability and the latest stored backup. Saturn stores the service-owned schedule and its next due time.</p>
         <h2>Restore</h2>
         <p>Inspect the archive metadata before confirming. Restore replaces Chronos application data, signs out browser sessions and retains the target machine’s Kernel enrollment.</p>
         <div className="documentation-note">A process marked running is not proof of a usable backup. Check storage reachability, the latest successful archive and a real restore drill separately.</div>
@@ -222,7 +222,7 @@ export const DOCUMENTATION_ARTICLES: DocumentationArticle[] = [
     content: (
       <>
         <h2>Release path</h2>
-        <p>Kernel Register supplies the repository and public-domain configuration. Before an update starts, Chronos downloads a backup archive to the local device. Updater separately retains its rollback copy, verifies the release and replaces the immutable Chronos image.</p>
+        <p>Kernel Register supplies the repository and public-domain configuration. Before an update starts, Chronos downloads a backup archive to the local device. Servitor separately retains its rollback copy, verifies the release and replaces the immutable Chronos image.</p>
         <h2>Connection states</h2>
         <p>Read readiness, enrollment, last seen and last successful operation as separate facts. <strong>Unknown</strong>, <strong>stale</strong> and <strong>overdue</strong> are not equivalent to zero or healthy.</p>
         <h2>Failure recovery</h2>

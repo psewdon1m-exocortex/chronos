@@ -68,9 +68,9 @@ def mount_update_flow(app, operator, mutation_operator, build_backup):
 
     async def candidate(request: Request, component: str):
         if component == "updater":
-            raise HTTPException(403, "Check Updater releases with sudo updater tui on the host")
+            raise HTTPException(403, "Check Servitor releases with sudo servitor tui on the host")
         if component == "neptune":
-            raise HTTPException(403, "Check Neptune releases with sudo updater tui on the host")
+            raise HTTPException(403, "Check backup worker releases with sudo servitor tui on the host")
         if component != "chronos":
             raise HTTPException(400, "Unknown update component")
         client = request.app.state.updater
@@ -106,9 +106,9 @@ def mount_update_flow(app, operator, mutation_operator, build_backup):
     async def install(request: Request, component: str):
         client = request.app.state.updater
         if component == "updater":
-            raise HTTPException(403, "Update Updater with sudo updater tui on the host")
+            raise HTTPException(403, "Update Servitor with sudo servitor tui on the host")
         if component == "neptune":
-            raise HTTPException(403, "Update Neptune with sudo updater tui on the host")
+            raise HTTPException(403, "Update the backup worker with sudo servitor tui on the host")
         if component == "chronos":
             if request.headers.get("x-update-saved") != "1":
                 raise HTTPException(400, "Save the ZIP on your computer before installing")

@@ -50,7 +50,7 @@ class NeptuneClient:
                 raise error
             return result
         except (FileNotFoundError, ConnectionRefusedError, PermissionError) as error:
-            raise NeptuneError("Neptune is not installed or is unavailable on this VPS", 503) from error
+            raise NeptuneError("The backup worker is unavailable on this host", 503) from error
         except (OSError, http.client.HTTPException) as error:
             raise NeptuneError(f"Neptune request failed: {error}") from error
         finally:
@@ -66,7 +66,7 @@ class NeptuneClient:
                 raise NeptuneError("Neptune health probe failed", 503)
             return result
         except (FileNotFoundError, ConnectionRefusedError, PermissionError, OSError, http.client.HTTPException, json.JSONDecodeError) as error:
-            raise NeptuneError("Neptune is not installed or is unavailable on this VPS", 503) from error
+            raise NeptuneError("The backup worker is unavailable on this host", 503) from error
         finally:
             connection.close()
 

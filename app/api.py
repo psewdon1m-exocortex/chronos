@@ -1133,19 +1133,19 @@ def create_app() -> FastAPI:
 
     @app.post("/api/neptune/update/check")
     async def neptune_update_check(request: Request, _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Check Neptune releases with sudo updater tui on the host")
+        raise HTTPException(status_code=403, detail="Check backup worker releases with sudo servitor tui on the host")
 
     @app.post("/api/neptune/update/install")
     async def neptune_update_install(request: Request, body: dict[str, Any], _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Update Neptune with sudo updater tui on the host")
+        raise HTTPException(status_code=403, detail="Update the backup worker with sudo servitor tui on the host")
 
     @app.post("/api/gryphon/initialize", status_code=202)
     async def gryphon_initialize(request: Request, body: dict[str, Any], _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Manage the shared Gryphon gateway with sudo updater tui")
+        raise HTTPException(status_code=403, detail="Manage the shared Gryphon gateway with sudo servitor tui")
 
     @app.post("/api/updates/agent/install", status_code=202)
     async def updater_self_update(request: Request, _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Update Updater with sudo updater tui on the host")
+        raise HTTPException(status_code=403, detail="Update Servitor with sudo servitor tui on the host")
 
     @app.get("/api/gryphon/status")
     async def gryphon_status(request: Request, _: dict[str, Any] = Depends(operator)):
@@ -1153,7 +1153,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/gryphon/management")
     async def gryphon_management(request: Request, _: dict[str, Any] = Depends(operator)):
-        raise HTTPException(status_code=403, detail="Manage bots with sudo updater tui")
+        raise HTTPException(status_code=403, detail="Manage bots with sudo servitor tui")
 
     @app.get("/api/gryphon/bots")
     async def gryphon_bots(request: Request, _: dict[str, Any] = Depends(operator)):
@@ -1192,7 +1192,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/gryphon/link-challenge", status_code=201)
     async def gryphon_link_challenge(request: Request, _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Pair the bot with sudo updater tui")
+        raise HTTPException(status_code=403, detail="Pair the bot with sudo servitor tui")
 
     @app.put("/api/gryphon/binding")
     async def gryphon_attach_owner(request: Request, _: dict[str, Any] = Depends(mutation_operator)):
@@ -1213,11 +1213,11 @@ def create_app() -> FastAPI:
 
     @app.post("/api/gryphon/update/check")
     async def gryphon_update_check(request: Request, _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Check shared Gryphon releases with sudo updater tui")
+        raise HTTPException(status_code=403, detail="Check shared Gryphon releases with sudo servitor tui")
 
     @app.post("/api/gryphon/update/install")
     async def gryphon_update_install(request: Request, body: dict[str, Any], _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Update the shared Gryphon gateway with sudo updater tui")
+        raise HTTPException(status_code=403, detail="Update the shared Gryphon gateway with sudo servitor tui")
 
     async def parse_backup_upload(file: UploadFile) -> dict[str, Any]:
         body = await file.read(64 * 1024 * 1024 + 1)
