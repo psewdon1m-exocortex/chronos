@@ -1069,7 +1069,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/neptune/policy/runs", status_code=202)
     async def create_backup_run(request: Request, body: dict[str, Any], _: dict[str, Any] = Depends(mutation_operator)):
-        raise HTTPException(status_code=403, detail="Manual Neptune runs are unavailable; configure the automatic schedule in Settings")
+        raise HTTPException(status_code=403, detail="Manual backup worker runs are unavailable; configure the automatic schedule in Settings")
 
     @app.post("/api/internal/neptune/backup")
     async def export_neptune_backup(request: Request, authorization: str | None = Header(default=None)):
@@ -1110,7 +1110,7 @@ def create_app() -> FastAPI:
         )
         await request.app.state.store.audit(
             status="success", action="neptune.initialize", target=str(result.get("id") or "accepted"),
-            actor="operator", message="Neptune initialization handed to local Updater",
+            actor="operator", message="Backup worker initialization handed to Servitor",
         )
         return result
 
@@ -1119,7 +1119,7 @@ def create_app() -> FastAPI:
         result = await request.app.state.updater.unlink_neptune()
         await request.app.state.store.audit(
             status="success", action="neptune.unlink", target=str(result.get("id") or "accepted"),
-            actor="operator", message="Neptune unlink handed to local Updater",
+            actor="operator", message="Neptune unlink handed to local Servitor",
         )
         return result
 
@@ -1431,7 +1431,7 @@ def create_app() -> FastAPI:
             action="update.rollback_started",
             target=job_id,
             actor="operator",
-            message="Chronos rollback handed to local Updater",
+            message="Chronos rollback handed to local Servitor",
         )
         return result
 

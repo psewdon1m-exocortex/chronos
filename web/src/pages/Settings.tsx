@@ -345,7 +345,7 @@ export default function Settings({ settings, onSettingsChanged }: { settings?: S
         if (job.state === "FAILED") throw new Error(job.message || "Backup disconnection failed");
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
-      throw new Error("Neptune is still finishing an accepted backup. Check its status before retrying.");
+      throw new Error("The backup worker is still finishing an accepted backup. Check its status before retrying.");
     } catch (error) { notify("error", error instanceof Error ? error.message : "Backup disconnection failed."); }
     finally { setNeptuneUnlinking(false); }
   };
@@ -435,11 +435,11 @@ export default function Settings({ settings, onSettingsChanged }: { settings?: S
     backup: <UniversalCard title="Backup" {...cardProps("backup", "settings-backup-card")}>
       <div className="settings-groups backup-content">
         <section className="settings-group"><h3>Manual snapshot</h3><p>Snapshots contain sessions, settings, Undo history and the Access Key verifier. Service tokens remain on the target machine. Restore signs out every session.</p><button type="button" className="settings-action" onClick={async () => { try { const name = await downloadFile("/api/backup/export"); notify("success", `${name} created and downloaded.`); } catch (error) { notify("error", error instanceof Error ? error.message : "Snapshot could not be created."); } }} data-smart-hover>Create and download snapshot</button></section>
-        <section className="settings-group backup-neptune-group"><h3>Automatic backup to Saturn</h3><p>Neptune exports the same ZIP as the manual action and uploads it without changing its bytes.</p>
+        <section className="settings-group backup-neptune-group"><h3>Automatic backup to Saturn</h3><p>The backup worker exports the same ZIP as the manual action and uploads it without changing its bytes.</p>
           <div className="service-status-row"><span>Servitor backup worker:</span><span>{!neptune ? "Checking" : neptune.state === "linked" ? "Linked" : neptune.state === "unlinking" ? "Unlinking" : neptune.state === "unlinked" ? "Not linked" : neptune.state === "authorization_failed" ? "Authorization failed" : neptune.linked ? "Unavailable · last known linked" : "Unavailable · installation unknown"}</span><StatusSquare state={neptune?.state === "linked" ? "success" : "danger"} /></div>
           <BackupPolicyPanel service="chronos" base="/api/neptune/policy" headers={policyHeaders} />
           {neptune?.state === "linked" || neptune?.linked === true ? <button type="button" className="settings-action backup-unlink-action" disabled={neptuneUnlinking || !["linked", "unlinking"].includes(neptune?.state ?? "")} onClick={() => void unlinkNeptune()}>{neptuneUnlinking ? "Disconnecting backup worker…" : neptune?.state === "unlinking" ? "Retry backup disconnection" : "Disconnect backup worker"}</button>
-            : <button type="button" className="settings-action backup-link-action" disabled={!neptune || neptune.state === "unavailable" && neptune.linked !== false} onClick={() => initializeAgent()}>{neptune?.state === "authorization_failed" ? "Repair Neptune connection" : "Connect backup worker"}</button>}
+            : <button type="button" className="settings-action backup-link-action" disabled={!neptune || neptune.state === "unavailable" && neptune.linked !== false} onClick={() => initializeAgent()}>{neptune?.state === "authorization_failed" ? "Repair backup connection" : "Connect backup worker"}</button>}
           </section>
         <section className="settings-group"><h3>Restore snapshot</h3><p>Validation completes before replacement begins. A pre-restore transaction protects the current timeline.</p><button type="button" className="settings-action" onClick={() => setRestoreOpen(true)} data-smart-hover>Browse local snapshot archive</button></section>
       </div>
@@ -457,8 +457,8 @@ export default function Settings({ settings, onSettingsChanged }: { settings?: S
       </div>
     </UniversalCard>,
     updates: <UniversalCard title="Updates" {...cardProps("updates", "settings-updates-card")}>
-      <div className="settings-groups updates-content"><div className="settings-group update-pipeline-group"><h3>Update pipeline</h3><p>Release discovery comes from Kernel Register; replacement and rollback are performed by the local Updater.</p><p>Current installed version: <strong className="accent-text">v{updates?.installed_version ?? data.runtime.version}</strong></p>
-        <div className="service-status-row"><span>Local Updater agent:</span><span className={updates?.updater.available ? "status-success" : "status-error"}>{updates?.updater.available ? "Service Reachability" : "Service Unavailable"}</span><StatusSquare state={updates?.updater.available ? "success" : "danger"} /></div>
+      <div className="settings-groups updates-content"><div className="settings-group update-pipeline-group"><h3>Update pipeline</h3><p>Release discovery comes from Kernel Register; replacement and rollback are performed by the local Servitor.</p><p>Current installed version: <strong className="accent-text">v{updates?.installed_version ?? data.runtime.version}</strong></p>
+        <div className="service-status-row"><span>Local Servitor:</span><span className={updates?.updater.available ? "status-success" : "status-error"}>{updates?.updater.available ? "Service Reachability" : "Service Unavailable"}</span><StatusSquare state={updates?.updater.available ? "success" : "danger"} /></div>
         <div className="service-status-row"><span>Kernel Register:</span><span className={data.runtime.register_revision ? "status-success" : "status-error"}>{data.runtime.register_revision ? "Service Reachability" : "Service Unavailable"}</span><StatusSquare state={data.runtime.register_revision ? "success" : "danger"} /></div>
         <button type="button" className="settings-action" onClick={() => openChronosUpdates()} data-smart-hover>Check for updates</button>
       </div></div>
