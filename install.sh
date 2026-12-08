@@ -4,6 +4,7 @@ set -eu
 ACTION="${1:-install}"
 INSTALL_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 ENV_FILE="$INSTALL_DIR/.env"
+SERVITOR_BACKUP_BUNDLE="$INSTALL_DIR/helpers/servitor-backup"
 
 require_root() {
   [ "$(id -u)" -eq 0 ] || { echo "Run chronos-install as root." >&2; exit 4; }
@@ -92,15 +93,15 @@ prepare_gryphon_mounts() {
 enable_backup() {
   require_root
   [ -f "$ENV_FILE" ] || { echo "Install Chronos first." >&2; exit 2; }
-  command -v updater >/dev/null 2>&1 || { echo "Updater is required." >&2; exit 3; }
+  command -v servitor >/dev/null 2>&1 || { echo "Servitor is required." >&2; exit 3; }
   prepare_neptune_mounts
-  updater neptune install --head chronos
+  servitor backup install --payload "$SERVITOR_BACKUP_BUNDLE"
   enrollment_code=${NEPTUNE_ENROLLMENT_CODE:-}
   if [ -z "$enrollment_code" ]; then
     printf 'Saturn one-time setup code: ' >&2
     stty -echo; trap 'stty echo' EXIT HUP INT TERM; IFS= read -r enrollment_code; stty echo; trap - EXIT HUP INT TERM; printf '\n' >&2
   fi
-  printf '%s\n' "$enrollment_code" | updater neptune enroll --head chronos --project chronos --export-url "http://127.0.0.1:$(get_env CHRONOS_LISTEN_PORT)/api/internal/neptune/backup"
+  printf '%s\n' "$enrollment_code" | servitor backup enroll --head chronos --project chronos --export-url "http://127.0.0.1:$(get_env CHRONOS_LISTEN_PORT)/api/internal/neptune/backup"
   unset enrollment_code
   echo "Chronos automatic backup is connected. Manage its schedule in Saturn Synchronization."
 }
@@ -165,10 +166,10 @@ install_chronos() {
   cd "$INSTALL_DIR"
   "$INSTALL_DIR/updater/install.sh" chronos "$ENV_FILE" "$INSTALL_DIR/updater/updater-linux-amd64"
   if [ -f /etc/exocortex/updater-kernel.token ] && [ -n "$(get_env KERNEL_URL)" ]; then
-    updater host configure-kernel --url "$(get_env KERNEL_URL)" --token-file /etc/exocortex/updater-kernel.token
+    servitor host configure-kernel --url "$(get_env KERNEL_URL)" --token-file /etc/exocortex/updater-kernel.token
   fi
-  updater neptune install --bundle "$INSTALL_DIR/helpers/neptune"
-  updater gryphon install --bundle "$INSTALL_DIR/helpers/gryphon"
+  servitor backup install --payload "$SERVITOR_BACKUP_BUNDLE"
+  servitor gryphon install --bundle "$INSTALL_DIR/helpers/gryphon"
   docker compose --env-file "$ENV_FILE" -f compose.production.yaml config -q
   docker compose --env-file "$ENV_FILE" -f compose.production.yaml create
   container=$(docker compose --env-file "$ENV_FILE" -f compose.production.yaml ps -aq chronos)

@@ -7,7 +7,7 @@ updater_bundle="${UPDATER_BUNDLE_DIR:-$root/.release-inputs/updater}"
 helper_bundles="${HOST_HELPER_BUNDLE_DIR:-$root/.release-inputs/helpers}"
 "$updater_bundle/updater-linux-amd64" host capabilities | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("schema")=="exocortex.updater.host-dependencies.v1" and d.get("api_version")==1'
 for helper in "$@"; do
-  case "$helper" in neptune|gryphon) ;; *) echo "Unknown host helper: $helper" >&2; exit 2 ;; esac
+  case "$helper" in gryphon) ;; *) echo "Unknown host helper: $helper" >&2; exit 2 ;; esac
   version="$(tr -d '[:space:]' < "$root/.release/$helper.version")"
   expected_sha="$(tr -d '[:space:]' < "$root/.release/$helper.sha256")"
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$expected_sha" =~ ^[a-f0-9]{64}$ ]] || { echo "Invalid $helper release pin" >&2; exit 2; }

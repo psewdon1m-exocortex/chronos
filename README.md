@@ -227,13 +227,14 @@ Chronos keeps the returned plaintext only in process memory.
 ## Unified updates (protocol 2)
 
 See [Update protocol, saved ZIP and first migration](docs/UPDATE-PROTOCOL.md).
-The UI uses Updater protocol 2, an exact selected version, the standard ZIP saved
+The UI uses Servitor update protocol 2, an exact selected version, the standard ZIP saved
 on the operator PC, and durable status/progress for Chronos releases. Shared
-Servitor manages Neptune, Gryphon and Wyvern releases on the host. Open its
+Servitor manages backup, Gryphon and Wyvern on the host. Open its
 console with `sudo servitor tui`. The update ZIP stays on the operator PC.
 
 Chronos pins the published Servitor compatibility installer in
 `.release/servitor.sha256`. The release verifies the signed manifest with
 the existing trust key and checks the archive before extraction.
-The release also pins the signed Neptune 0.1.20 and Gryphon 0.1.9 host helpers
-by their published archive digests before packaging the compose bundle.
+The compose bundle carries the signed backup payload from the same Servitor
+release and the separately pinned Gryphon helper. The installer preserves any
+existing backup registration and its stored credentials.

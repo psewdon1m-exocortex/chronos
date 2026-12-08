@@ -48,15 +48,20 @@ with tempfile.TemporaryDirectory(prefix="head-bootstrap-test-") as directory:
     (helper / "systemd/updater.service").write_text("[Service]\nExecStart=/usr/bin/updater\n")
     for scope in ["updater", "neptune", "gryphon"]:
         shutil.copyfile(output / (service + ".pem"), helper / "release-trust" / (scope + ".pem"))
-    for scope in ("neptune", "gryphon"):
-        bundled = work / "helpers" / scope
-        bundled.mkdir(parents=True)
-        (bundled / (scope + "-linux-release-linux-x64.json.sig.json")).write_text("{}")
+    servitor_version = (root / ".release/servitor.version").read_text().strip()
+    backup_payload = work / "helpers/servitor-backup"
+    backup_payload.mkdir(parents=True)
+    (backup_payload / f"servitor-{servitor_version}-linux-amd64.tar.gz").write_bytes(b"synthetic backup payload")
+    for name in ("servitor-release-linux-amd64.json", "servitor-release-linux-amd64.json.sig.json"):
+        (backup_payload / name).write_text("{}")
+    gryphon_payload = work / "helpers/gryphon"
+    gryphon_payload.mkdir()
+    (gryphon_payload / "gryphon-linux-release-linux-x64.json.sig.json").write_text("{}")
     env.update({"GITHUB_REPOSITORY": "psewdon1m-exocortex/" + service,
                 "IMAGE_REFERENCE": "ghcr.io/psewdon1m-exocortex/" + service,
                 "IMAGE_DIGEST": "sha256:" + "a" * 64,
                 "UPDATER_BUNDLE_DIR": str(helper),
-                "UPDATER_BUNDLE_VERSION": (root / ".release/servitor.version").read_text().strip(),
+                "UPDATER_BUNDLE_VERSION": servitor_version,
                 "HOST_HELPER_BUNDLE_DIR": str(work / "helpers")})
     run(["bash", "scripts/build-release.sh", version, str(output)], env=env)
     manifest = output / (service + "-release.json")
@@ -94,6 +99,9 @@ with tempfile.TemporaryDirectory(prefix="head-bootstrap-test-") as directory:
         assert "PRIVATE KEY" not in bootstrap.read_text()
         for scope in ["updater", "neptune", "gryphon"]:
             assert (target / "updater/release-trust" / (scope + ".pem")).read_bytes() == assets[service + ".pem"]
+        for member in backup_payload.iterdir():
+            assert (target / "helpers/servitor-backup" / member.name).read_bytes() == member.read_bytes()
+        assert not (target / "helpers/neptune").exists()
         assert (Path("/usr/local/sbin") / (service + "-install")).exists()
         before = hashlib.sha256((target / ".env").read_bytes()).digest()
         run(["sh", str(bootstrap)], env=env, expected=1)
