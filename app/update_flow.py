@@ -25,7 +25,7 @@ def decode(value: str) -> bytes:
 
 def issue_receipt(archive: bytes, filename: str, version: str, head: str, token: str) -> str:
     if not token or not archive.startswith(b"PK") or len(archive) > LIMIT:
-        raise HTTPException(400, "A standard ZIP up to 128 MiB and an Updater credential are required")
+        raise HTTPException(400, "A standard ZIP up to 128 MiB and a Servitor credential are required")
     receipt = {"schema": "exocortex.update-backup.v2", "id": str(uuid4()), "head_id": head, "service": "chronos", "version": version,
                "sha256": hashlib.sha256(archive).hexdigest(), "size": len(archive), "filename": filename, "expires": int(time.time()) + 900}
     body = encode(json.dumps(receipt, separators=(",", ":")).encode())
@@ -75,7 +75,7 @@ def mount_update_flow(app, operator, mutation_operator, build_backup):
             raise HTTPException(400, "Unknown update component")
         client = request.app.state.updater
         if (await client.status()).get("update_protocol") != 2:
-            raise HTTPException(426, "Updater 0.5.0 or later is required for the saved-copy update protocol")
+            raise HTTPException(426, "Servitor 0.5.0 or later is required for the saved-copy update protocol")
         return await client.request("POST", "/v2/check", {"head_id": client.head_id, "component": component})
 
     @router.post("/check", dependencies=[Depends(mutation_operator)])

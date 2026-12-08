@@ -26,7 +26,7 @@ class NeptuneClient:
 
     def _request(self, method: str, route: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         if not self.control_token_file.is_file():
-            raise NeptuneError("Neptune control token is not configured", 503)
+            raise NeptuneError("Servitor Backup control token is not configured", 503)
         token = self.control_token_file.read_text(encoding="utf-8").strip()
         connection = UnixHTTPConnection(self.socket_path, timeout=30)
         payload = json.dumps(body).encode("utf-8") if body is not None else None
@@ -39,20 +39,20 @@ class NeptuneClient:
             response = connection.getresponse()
             raw = response.read(1024 * 1024 + 1)
             if len(raw) > 1024 * 1024:
-                raise NeptuneError("Neptune response exceeds 1 MB")
+                raise NeptuneError("Servitor Backup response exceeds 1 MB")
             try:
                 result = json.loads(raw.decode("utf-8") or "{}")
             except (UnicodeDecodeError, json.JSONDecodeError) as error:
-                raise NeptuneError("Neptune returned invalid JSON") from error
+                raise NeptuneError("Servitor Backup returned invalid JSON") from error
             if not 200 <= response.status < 300:
-                error = NeptuneError(str(result.get("error") or f"Neptune returned HTTP {response.status}"), response.status if response.status in {400, 404, 409, 410, 413, 422, 426, 503} else 502)
+                error = NeptuneError(str(result.get("error") or f"Servitor Backup returned HTTP {response.status}"), response.status if response.status in {400, 404, 409, 410, 413, 422, 426, 503} else 502)
                 error.upstream_status = response.status
                 raise error
             return result
         except (FileNotFoundError, ConnectionRefusedError, PermissionError) as error:
             raise NeptuneError("The backup worker is unavailable on this host", 503) from error
         except (OSError, http.client.HTTPException) as error:
-            raise NeptuneError(f"Neptune request failed: {error}") from error
+            raise NeptuneError(f"Servitor Backup request failed: {error}") from error
         finally:
             connection.close()
 
@@ -63,7 +63,7 @@ class NeptuneClient:
             response = connection.getresponse()
             result = json.loads(response.read(1024 * 1024).decode("utf-8") or "{}")
             if not 200 <= response.status < 300 or not isinstance(result, dict):
-                raise NeptuneError("Neptune health probe failed", 503)
+                raise NeptuneError("Servitor Backup health probe failed", 503)
             return result
         except (FileNotFoundError, ConnectionRefusedError, PermissionError, OSError, http.client.HTTPException, json.JSONDecodeError) as error:
             raise NeptuneError("The backup worker is unavailable on this host", 503) from error

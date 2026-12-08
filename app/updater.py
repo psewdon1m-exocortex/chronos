@@ -63,21 +63,21 @@ class UpdaterClient:
             response = connection.getresponse()
             raw = response.read(4 * 1024 * 1024 + 1)
             if len(raw) > 4 * 1024 * 1024:
-                raise UpdaterError("Updater response exceeds 4 MB")
+                raise UpdaterError("Servitor response exceeds 4 MB")
             try:
                 result = json.loads(raw.decode("utf-8") or "{}")
             except (UnicodeDecodeError, json.JSONDecodeError) as error:
-                raise UpdaterError("Updater returned invalid JSON") from error
+                raise UpdaterError("Servitor returned invalid JSON") from error
             if not 200 <= response.status < 300:
                 raise UpdaterError(
-                    str(result.get("error") or f"Updater returned HTTP {response.status}"),
+                    str(result.get("error") or f"Servitor returned HTTP {response.status}"),
                     409 if response.status == 409 else 502,
                 )
             return result
         except (FileNotFoundError, ConnectionRefusedError, PermissionError) as error:
             raise UpdaterError("Servitor is unavailable on this host", 503) from error
         except (OSError, http.client.HTTPException) as error:
-            raise UpdaterError(f"Updater request failed: {error}") from error
+            raise UpdaterError(f"Servitor request failed: {error}") from error
         finally:
             connection.close()
 

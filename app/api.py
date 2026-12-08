@@ -1050,7 +1050,7 @@ def create_app() -> FastAPI:
         expected = token_file.read_text(encoding="utf-8").strip() if token_file.is_file() else ""
         supplied = (authorization or "").removeprefix("Bearer ")
         if not expected or not hmac.compare_digest(supplied, expected):
-            raise HTTPException(status_code=401, detail="Neptune export token is required")
+            raise HTTPException(status_code=401, detail="Servitor Backup export token is required")
         async with request.app.state.store.pool.acquire() as connection:
             await connection.fetchval("select 1")
         return Response(status_code=204, headers={"X-Neptune-Ready": "1"})
@@ -1077,7 +1077,7 @@ def create_app() -> FastAPI:
         expected = token_file.read_text(encoding="utf-8").strip() if token_file.is_file() else ""
         supplied = (authorization or "").removeprefix("Bearer ")
         if not expected or not hmac.compare_digest(supplied, expected):
-            raise HTTPException(status_code=401, detail="Neptune export token is required")
+            raise HTTPException(status_code=401, detail="Servitor Backup export token is required")
         await policy_for(request).assert_export_ready()
         backup = await current_backup(request)
         archive = _backup_zip(backup, request.app.state.runtime.config.version)
@@ -1119,7 +1119,7 @@ def create_app() -> FastAPI:
         result = await request.app.state.updater.unlink_neptune()
         await request.app.state.store.audit(
             status="success", action="neptune.unlink", target=str(result.get("id") or "accepted"),
-            actor="operator", message="Neptune unlink handed to local Servitor",
+            actor="operator", message="Backup unlink handed to local Servitor",
         )
         return result
 
@@ -1308,7 +1308,7 @@ def create_app() -> FastAPI:
     ):
         expected = request.app.state.runtime.config.updater_control_token
         if not expected or not hmac.compare_digest(x_updater_token, expected):
-            raise HTTPException(status_code=401, detail="Invalid Updater token")
+            raise HTTPException(status_code=401, detail="Invalid Servitor token")
         backup = await parse_backup_upload(file)
         try:
             count = await request.app.state.store.restore_backup(backup)
@@ -1319,7 +1319,7 @@ def create_app() -> FastAPI:
             action="updater.backup_restored",
             target=file.filename or "backup",
             actor="updater",
-            message=f"Updater restored {count} sessions",
+            message=f"Servitor restored {count} sessions",
         )
         return {"restored_sessions": count}
 
